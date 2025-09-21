@@ -55,8 +55,8 @@ It has the following members:
   <table><tr><td>
     A substring of <code>Display</code> which can be optionally specified, and the resultant menu will try first to find an appropriate character to replace with the <code>Key</code>.<br/>
     <br/>
-    An example from Tinkering Bytes:<br/>
-    When getting vendor actions for data disks, if the disk is for an item modification, the action has <code>Display</code> assigned <code>"mod an item with tinkering"</code> and <code>Key</code> is assigned <code>T</code>.<br/>
+    Tinkering Bytes uses this field for tinkering modifications:<br/>
+    When getting vendor actions for data disks, if the disk is for an item modification, the action has <code>"mod an item with tinkering"</code> assigned to <code>Display</code>, and <code>'T'</code> assigned to <code>Key</code>.<br/>
     This would show up in the menu as "mod an iTem with tinkering" if not for setting <code>PreferToHighlight</code> to <code>"tinkering"</code>.<br/>
     Set so, the result is the menu instead displaying "mod an item with Tinkering", where the "T" in "Tinkering" is the highlighted hotkey.
   </td></tr></table>
@@ -116,43 +116,62 @@ It has the following members:
 <details>
   <summary><code>public bool ProcessAfterAwait;</code></summary>
   <table><tr><td>
-    The main method patched to divert to this mod's implementation of vendor actions, <code>TradeLine.HandleVendorActions</code>, is <code>async</code> and calls an <code>await</code> method via <code>APIDispatch.RunAndWaitAsync</code>. This is unfamiliar territory for me, so I've tread carefully and tried to mimic it as much as possible. Some of the base game's handling of vendor actions occurs once <code>await</code>ing has finished, so this flag, set to true, indicates that the action wants to be processed/handled <i>after</i> the <code>await</code> has finished.<br/>
+    The main method patched to divert to this mod's implementation of vendor actions, <code>TradeLine.HandleVendorActions</code>, is <code>async</code> and calls an <code>await</code> method via <code>APIDispatch.RunAndWaitAsync</code>.<br/>
     <br/>
-    I believe that "doing an await" inside an already "doing" await is a great way to see your desktop, so I recommend setting this to true if your custom action requires handling that, itself, wants to <code>await</code>.
+    This is unfamiliar territory for me, so I've tread carefully and tried to mimic it as much as possible. Some of the base game's handling of vendor actions occurs once <code>await</code>ing has finished, so this flag, set to true, indicates that the action wants to be processed/handled <i>after</i> the <code>await</code> has finished.<br/>
+    <br/>
+    I believe that "doing an await" inside an already "doing" await is a great way to see your desktop, so I recommend setting this to true if your custom action requires handling that, itself, wants to <code>await</code>.<br/>
+    <br/>
+    The base game's "Add to trade" action requires this flag.
   </td></tr></table>
 </details>
 
 <details>
   <summary><code>public bool ProcessSecondAfterAwait;</code></summary>
   <table><tr><td>
-    TODO
+    For an action that requires a second firing of <code>UD_VendorActionEvent</code>, this flag indicates that, irrespective of the first firing occurring during the <code>await</code>, the second one should occur once it has finished.<br/>
+    <br/>
+    Any action that fires its first time <i>after</i> will always fire its second time after too, if a second firing is flagged for.
   </td></tr></table>
 </details>
 
 <details>
   <summary><code>public bool ClearAndSetUpTradeUI;</code></summary>
   <table><tr><td>
-    TODO
+    This flag indicates whether or not the active instance of <code>TradeScreen</code> should call <code>ClearAndSetupTradeUI()</code>. Actions that affect the contents of the trade UI ought to assign this true, so that each handling of an action gets a refreshed UI.<br/>
+    <br/>
+    The base game's "Identify" and "Repair" actions require this flag.
   </td></tr></table>
 </details>
 
 <details>
   <summary><code>public bool Staggered;</code></summary>
   <table><tr><td>
-    TODO
+    Indicates whether or not an action should be fired twice when processed. The main purpose of this flag is to allow for the closure of the trade window "during" the handling of vendor actions, without the UI being manipulated while fired events are still being handled.<br/>
+    <br/>
+    Tinkering Bytes requires this flag for <code>UD_VendorDisassembly</code>:
+    The "invoice" for disassembly is calculated and presented to the player during the <code>await</code>.<br/>
+    If they accept, the trade window is closed and disassembly begins as a "joint" ongoing action between the player and the trader.<br/>
+    If they don't (or can't) accept the invoice, then closure of the trade window and the second firing are cancelled.<br/>
   </td></tr></table>
 </details>
 
 <details>
   <summary><code>public bool CloseTradeBeforeProcessingSecond;</code></summary>
   <table><tr><td>
-    TODO
+    This flag indicates that the trade window should be closed before the second firing of <code>UD_VendorActionEvent</code>.<br/>
+    <br/>
+    If for no other reason than to avoid jank. It is recommended (by me) that this, or the flag below, be the only means by which the trade UI be manipulated when dealing with vendor actions.
   </td></tr></table>
 </details>
 
 <details>
   <summary><code>public bool CloseTradeAfterProcessing;</code></summary>
   <table><tr><td>
-    TODO
+    This flag indicates that the trade window should be closed at the end of <code>UD_VendorActionEvent</code> being handled. If the chosen action has this flag set to true, the trade window will be closed once the action is processed, whether successfully handled or not.<br/>
+    <br/>
+    <code>UD_VendorActionEvent</code> has a method to cancel the closure of the trade UI if its closure should be conditional.<br/>
+    <br/>
+    If for no other reason than to avoid jank. It is recommended (by me) that this, or the flag above, be the only means by which the trade UI be manipulated when dealing with vendor actions.
   </td></tr></table>
 </details>
