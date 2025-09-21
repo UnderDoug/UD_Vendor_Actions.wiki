@@ -186,7 +186,7 @@ How the action is handled is about as flexible as an inventory action, with only
 
 ### Methods ###
 
-<details>
+<details ID="Process">
   <summary><code>public bool Process(TradeLine TradeLine, GameObject Vendor, GameObject Item, GameObject Owner, out bool CloseTrade)</code></summary>
   <table><tr><td>
   This method contains the logic for determining which entities should have <code>UD_VendorActionEvent</code> fired on them, setting up for staggered firing if flagged for, and telling the patched <code>TradeLine.HandleVendorActions</code> whether the trade UI should be closed between instances of action handling or after the action has, overall, been handled.
@@ -201,15 +201,15 @@ How the action is handled is about as flexible as an inventory action, with only
     </tr>
     <tr>
       <td><code>GameObject Vendor</code></td>
-      <td>The vendor with whom the player is currently engaged in a trade. This could be a merchant, or a companion, or even a container.</td>
+      <td>The vendor with whom the player is currently engaged in a trade.<br/>This could be a merchant, or a companion, or even a container.</td>
     </tr>
     <tr>
       <td><code>GameObject Item</code></td>
-      <td>The item for which the vendor actions are being collected. This is the same object as <code>TradeLine.context.data.go</code>.</td>
+      <td>The item for which the vendor actions are being collected.<br/>This is the same object as <code>TradeLine.context.data.go</code>.</td>
     </tr>
     <tr>
       <td><code>GameObject Owner</code></td>
-      <td>This is typically <code>Item.InInventory</code>, but could conceivably be passed something else if called outside of the intended flow.</td>
+      <td>This is typically <code>Item.InInventory</code></td>
     </tr>
     <tr>
       <td><code>out bool CloseTrade</code></td>
