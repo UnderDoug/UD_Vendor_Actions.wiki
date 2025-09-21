@@ -4,7 +4,7 @@ This class is analogous to the base game's `InventoryAction`s and serves nearly 
 
 Just like inventory actions, a `UD_VendorAction` is assigned to primarily through [[UD_GetVendorActionsEvent]]'s [[AddAction|UD_GetVendorActionsEvent#AddAction]] method.
 
-Once collected and picked, a vendor action calls its [[Process|UD_VendorAction#Process]] method, which fires [[UD_VendorActionEvent]]'s [[Check|UD_VendorActionEvent#Check]] method for handling by various configurable entities.
+Once collected and picked, a vendor action calls its [[Process|UD_VendorAction#Methods]] method, which fires [[UD_VendorActionEvent]]'s [[Check|UD_VendorActionEvent#Check]] method for handling by various configurable entities.
 
 How the action is handled is about as flexible as an inventory action, with only a couple of exceptions.
 
