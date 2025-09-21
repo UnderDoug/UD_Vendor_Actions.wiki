@@ -8,6 +8,8 @@ Once collected and picked, a vendor action calls its [[Process|UD_VendorAction#M
 
 How the action is handled is about as flexible as an inventory action, with only a couple of exceptions.
 
+Not every member of the class will be shown here, as several of them are short enough that their operation is obvious, or intended primarily for internal use.
+
 ## The Class ##
 ### Fields & Properties ###
 <details>
@@ -169,7 +171,7 @@ How the action is handled is about as flexible as an inventory action, with only
   <table><tr><td>
     This flag indicates that the trade window should be closed before the second firing of <code>UD_VendorActionEvent</code>.<br/>
     <br/>
-    If for no other reason than to avoid jank. It is recommended (by me) that this, or the flag below, be the only means by which the trade UI be manipulated when dealing with vendor actions.
+    If for no other reason than to avoid jank. It is recommended (by LibrarianMage/Books, whose modding advice is invaluable) that this, or the flag below, be the only means by which the trade UI be manipulated when dealing with vendor actions.
   </td></tr></table>
 </details>
 
@@ -180,13 +182,12 @@ How the action is handled is about as flexible as an inventory action, with only
     <br/>
     <code>UD_VendorActionEvent</code> has a method to cancel the closure of the trade UI if its closure should be conditional.<br/>
     <br/>
-    If for no other reason than to avoid jank. It is recommended (by me) that this, or the flag above, be the only means by which the trade UI be manipulated when dealing with vendor actions.
+    If for no other reason than to avoid jank. It is recommended (by LibrarianMage/Books, whose modding advice is invaluable) that this, or the flag above, be the only means by which the trade UI be manipulated when dealing with vendor actions.
   </td></tr></table>
 </details>
 
 ### Methods ###
-
-<details ID="Process">
+<details>
   <summary><code>public bool Process(TradeLine TradeLine, GameObject Vendor, GameObject Item, GameObject Owner, out bool CloseTrade)</code></summary>
   <table><tr><td>
   This method contains the logic for determining which entities should have <code>UD_VendorActionEvent</code> fired on them, setting up for staggered firing if flagged for, and telling the patched <code>TradeLine.HandleVendorActions</code> whether the trade UI should be closed between instances of action handling or after the action has, overall, been handled.
@@ -223,5 +224,67 @@ How the action is handled is about as flexible as an inventory action, with only
   A given call will fire <code>UD_VendorActionEvent</code> on the indicated handling entities until one returns <code>false</code> during its handling of the event or until there aren't any left. There isn't currently a consequence one way or the other for this method's return value, but it's worth noting that if you look through the code the patch is contained in, the static member it assigns to is mislabeled <code>Success</code>.<br/>
   <br/>
   A note about <code>TradeLine</code>: This object contains some valuable members for more complex handling of <code>UD_VendorActionEvent</code>s and is worth becoming familiar with if you're trying to do something with objects or values that aren't directly provided by <code>UD_VendorAction</code> or <code>UD_VendorActionEvent</code>.
+  </td></tr></table>
+</details>
+
+<details>
+  <summary><code>public static UD_VendorAction ShowVendorActionMenu(Dictionary<string, UD_VendorAction> ActionTable, GameObject Item = null, string Intro = null, IComparer<UD_VendorAction> Comparer = null, bool MouseClick = false)</code></summary>
+  <table><tr><td>
+  The code for this method was taken largely 1:1 from the decompiled base game <code>ShowInventoryActionMenu</code>, altered only slightly to account for differences between the two systems.<br/>
+  <br/>
+  This method shows a UI element with a processed list of vendor actions that can be selected from for handling by various different involved entities.
+  <table>
+    <tr>
+      <th>Parameter</th>
+      <th>Description</th>
+    </tr>
+    <tr>
+      <td><code>Dictionary<string, UD_VendorAction> ActionTable</code></td>
+      <td>An uprocessed dictionary containing <code>UD_VendorAction.Name</code> keyed vendor actions.</td>
+    </tr>
+    <tr>
+      <td><code>GameObject Item</code></td>
+      <td>The item for which the vendor actions are being listed and picked.</td>
+    </tr>
+    <tr>
+      <td><code>string Intro</code></td>
+      <td>A short blurb appearing before the list of vendor actions.</td>
+    </tr>
+    <tr>
+      <td><code>IComparer<UD_VendorAction> Comparer</code></td>
+      <td>The <code>IComparer</code> by which the final list will be sorted.</td>
+    </tr>
+    <tr>
+      <td><code>bool MouseClick</code></td>
+      <td>Currently unimplemented<br/>Passed true if the <code>TradeLine</code> showing the menu was clicked.</td>
+    </tr>
+  </table>
+  Returns the selected <code>UD_VendorAction</code> if one was picked; <code>null</code> otherwise.<br/>
+  <br/>
+  The supplied dictionary is sorted, then separate lists of hotkeys, display names, etc, are filled out. Display names are altered to include their hotkey where possible, then <code>Popup.PickOption</code> is called with relevant arguments passed.
+  </td></tr></table>
+</details>
+
+<details>
+  <summary><code>public static bool ItemIsTradeUIDisplayOnly(GameObject Item)</code></summary>
+  <table><tr><td>
+  This method, very simply, checks an item for being the special case of [[display only|UD_TradeUI_DisplayItem]].
+  <table>
+    <tr>
+      <th>Parameter</th>
+      <th>Description</th>
+    </tr>
+    <tr>
+      <td><code>GameObject Item</code></td>
+      <td>The item being checked.</td>
+    </tr>
+  </table>
+  Returns <code>true</code> if the object is only for display; <code>false</code> otherwise.<br/>
+  <br/>
+  The purpose of a "display only" item is to convey information to the player, or provide a UI element for the player to engage with a vendor action that doesn't explicitly involve an item or which involves an item yet to be selected or possibly yet even to exist.<br/>
+  <br/>
+  An item that is "display only" is blocked, by way of a couple of patches throughout this mod, from being traded at all. It can't be "added to trade", and the "number included" is locked to 0, and it doesn't show a price at all. Furthermore, its "left-click functionality" is replaced with its "right-click functionality", resulting in most means of interacting with it either doing nothing or bringing up the vendor action menu.<br/>
+  <br/>
+  "Items" of this nature are typically "not real" and should only exist for the duration of trade. 
   </td></tr></table>
 </details>
