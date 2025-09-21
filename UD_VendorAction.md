@@ -1,6 +1,6 @@
 ## Introduction ##
 
-This class is analogous to the base game's `InventoryAction`s and serves nearly the exact same function, extended to [[traders|Glossary#trader]] ([[vendors|Glossary#vendor]]).
+This class is analogous to the base game's `InventoryAction`s and serves nearly the exact same function, extended to [[traders|Glossary#Trader]] ([[vendors|Glossary#Vendor]]).
 
 Just like inventory actions, a `UD_VendorAction` is assigned to primarily through [[UD_GetVendorActionsEvent]]'s [[AddAction|UD_GetVendorActionsEvent#AddAction]] method.
 
