@@ -1,9 +1,15 @@
-### WIP ###
+## Introduction ##
 
-This class is analogous with the base game's `InventoryAction`s and serves nearly the exact same function.
+This class is analogous to the base game's `InventoryAction`s and serves nearly the exact same function, extended to [[traders|Glossary#Trader]] ([[vendors|Glossary#Vendor]]).
 
-It has the following members:
+Just like inventory actions, a `UD_VendorAction` is assigned to primarily through [[UD_GetVendorActionsEvent]]'s [[AddAction|UD_GetVendorActionsEvent#AddAction]] method.
 
+Once collected and picked, a vendor action calls its [[Process|UD_VendorAction#Process]] method, which fires [[UD_VendorActionEvent]]'s [[Check|UD_VendorActionEvent#Check]] method for handling by various configurable entities.
+
+How the action is handled is about as flexible as an inventory action, with only a couple of exceptions.
+
+## The Class ##
+### Fields & Properties ###
 <details>
   <summary><code>public static UD_VendorAction CurrentAction;</code></summary>
   <table><tr><td>
@@ -86,21 +92,23 @@ It has the following members:
 <details>
   <summary><code>public bool FireOnVendor;</code></summary>
   <table><tr><td>
-    This, and the following two flags, is used to determine which entity the action is supposed to be handled by. <code>UD_VendorAction.Process()</code> will always fire first on <code>GameObject FireOn</code> if assigned a non-null value, followed by, if their respective flag is true, the vendor, the item, and the player in that order. If multiple of these flags are set, then any successful handling of the <code>UD_VendorActionEvent</code> will prevent the subsequent firings.
+    This, and the following two flags, is used to determine which entity the action is supposed to be handled by. <code>UD_VendorAction.Process()</code> will always fire first on <code>GameObject FireOn</code> if assigned a non-null value, followed by, if their respective flag is true, the vendor, the item, and the player in that order.<br/>
+    <br/>
+    If multiple of these flags are set, then each indicated entity will get the opportunity to handle the event unless one of the prior handling entities returns false during their handling.
   </td></tr></table>
 </details>
 
 <details>
   <summary><code>public bool FireOnItem;</code></summary>
   <table><tr><td>
-    Similar in function to <code>FireOnVendor</code>, above, this flag indicates that the item itself should handle the <code>UD_VendorActionEvent</code>. They aren't mutually exclusive; however, any successful handling of the event will preclude the latter entities from getting the opportunity.
+    Similar in function to <code>FireOnVendor</code>, above, this flag indicates that the item itself should handle the <code>UD_VendorActionEvent</code>. They aren't mutually exclusive; however, any unsuccessful handling of the event will preclude the latter entities from getting the opportunity.
   </td></tr></table>
 </details>
 
 <details>
   <summary><code>public bool FireOnPlayer;</code></summary>
   <table><tr><td>
-    Similar to the above two flags, <code>FireOnVendor</code> and <code>FireOnItem</code>, this flag indicates that the player object should get to handle the <code>UD_VendorActionEvent</code>. They aren't mutually exclusive; however, any successful handling of the event will preclude the latter entities from getting the opportunity.
+    Similar to the above two flags, <code>FireOnVendor</code> and <code>FireOnItem</code>, this flag indicates that the player object should get to handle the <code>UD_VendorActionEvent</code>. They aren't mutually exclusive; however, any unsuccessful handling of the event will preclude the latter entities from getting the opportunity.
   </td></tr></table>
 </details>
 
@@ -173,5 +181,47 @@ It has the following members:
     <code>UD_VendorActionEvent</code> has a method to cancel the closure of the trade UI if its closure should be conditional.<br/>
     <br/>
     If for no other reason than to avoid jank. It is recommended (by me) that this, or the flag above, be the only means by which the trade UI be manipulated when dealing with vendor actions.
+  </td></tr></table>
+</details>
+
+### Methods ###
+
+<details>
+  <summary><code>public bool Process(TradeLine TradeLine, GameObject Vendor, GameObject Item, GameObject Owner, out bool CloseTrade)</code></summary>
+  <table><tr><td>
+  This method contains the logic for determining which entities should have <code>UD_VendorActionEvent</code> fired on them, setting up for staggered firing if flagged for, and telling the patched <code>TradeLine.HandleVendorActions</code> whether the trade UI should be closed between instances of action handling or after the action has, overall, been handled.
+  <table>
+    <tr>
+      <th>Parameter</th>
+      <th>Description</th>
+    </tr>
+    <tr>
+      <td><code>TradeLine TradeLine</code></td>
+      <td>The <code>TradeLine</code> for which the vendor actions are being handled.</td>
+    </tr>
+    <tr>
+      <td><code>GameObject Vendor</code></td>
+      <td>The vendor with whom the player is currently engaged in a trade. This could be a merchant, or a companion, or even a container.</td>
+    </tr>
+    <tr>
+      <td><code>GameObject Item</code></td>
+      <td>The item for which the vendor actions are being collected. This is the same object as <code>TradeLine.context.data.go</code>.</td>
+    </tr>
+    <tr>
+      <td><code>GameObject Owner</code></td>
+      <td>This is typically <code>Item.InInventory</code>, but could conceivably be passed something else if called outside of the intended flow.</td>
+    </tr>
+    <tr>
+      <td><code>out bool CloseTrade</code></td>
+      <td>Indicates whether or not the TradeScreen should be closed once control leaves the method.</td>
+    </tr>
+  </table>
+  Returns <code>true</code> if any of the handling entities returns <code>false</code> while handling; <code>false</code> otherwise.<br/>
+  <br/>
+  A "stringy" event, <code>"VendorCommandActivating"</code>, is prepared which is fired on the <code>Owner</code>, and then each handling entity before that entity handles <code>UD_VendorActionEvent</code>.<br/>
+  <br/>
+  A given call will fire <code>UD_VendorActionEvent</code> on the indicated handling entities until one returns <code>false</code> during its handling of the event or until there aren't any left. There isn't currently a consequence one way or the other for this method's return value, but it's worth noting that if you look through the code the patch is contained in, the static member it assigns to is mislabeled <code>Success</code>.<br/>
+  <br/>
+  A note about <code>TradeLine</code>: This object contains some valuable members for more complex handling of <code>UD_VendorActionEvent</code>s and is worth becoming familiar with if you're trying to do something with objects or values that aren't directly provided by <code>UD_VendorAction</code> or <code>UD_VendorActionEvent</code>.
   </td></tr></table>
 </details>
