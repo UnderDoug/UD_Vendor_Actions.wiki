@@ -8,7 +8,7 @@ Once collected and picked, a vendor action calls its [[Process|UD_VendorAction#M
 
 How the action is handled is about as flexible as an inventory action, with only a couple of exceptions.
 
-Not every member of the class will be shown here, as several of them are short enough that their operation is obvious, or intended primarily for internal use.
+Not every member of the class will be shown here, as several of them are short enough that their operation is obvious or intended primarily for internal use.
 
 ## The Class ##
 ### Fields & Properties ###
