@@ -1,5 +1,3 @@
-# WIP #
-
 ## Introduction ##
 
 This class is analogous to the base game's `GetInventoryActionEvent` and serves nearly the exact same function, extended to [[traders|Glossary#Trader]] ([[vendors|Glossary#Vendor]]).
