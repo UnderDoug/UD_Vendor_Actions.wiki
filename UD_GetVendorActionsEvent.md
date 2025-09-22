@@ -92,3 +92,99 @@ Not every member of the class will be shown here, as several of them are short e
     This event gets fired on the vendor, the item, and then <code>The.Player</code> in that order, unless any of the handling entities returns <code>false<code>, after which any subsequent handling is skipped.
   </td></tr></table>
 </details>
+
+<details>
+  <summary><code>public bool AddAction(string Name, string Display = null, string Command = null, string PreferToHighlight = null, char Key = ' ', int Default = 0, int Priority = 0, int? DramsCost = null, bool FireOnVendor = true, bool FireOnItem = false, bool FireOnPlayer = false, GameObject FireOn = null, bool Override = false, bool ProcessAfterAwait = false, bool ProcessSecondAfterAwait = false, bool ClearAndSetUpTradeUI = false, bool Staggered = false, bool CloseTradeBeforeProcessingSecond = false, bool CloseTradeAfterProcessing = false)</code></summary>
+  <table><tr><td>
+    This method is the primary way through which vendor actions should be added to the actions table that the event is designed to accumulate. It has some boilerplate code that ensures an action is configured correctly if certain arguments passed to it would conflict.<br/>
+    <br/>
+    Its parameters and their purpose are nearly 1:1 with <code>UD_VendorAction</code>'s fields, since it serves as a way to "safely" initialize one and include it in the list.
+    <table>
+      <tr>
+        <th>Parameter</th>
+        <th>Description</th>
+      </tr>
+      <tr>
+        <td><code>string Name</code></td>
+        <td>The name of the actions, and the action's Key in the action table.</td>
+      </tr>
+      <tr>
+        <td><code>string Display</code></td>
+        <td>The action's display name, typically passed in lower-case.</td>
+      </tr>
+      <tr>
+        <td><code>string Command</code></td>
+        <td>The command to check for when handling <code>UD_VendorActionEvent</code>.<br/>The base game uses <code>"CmdVendorLook"</code> for <code>[l]ook</code>.<br/>TInkering Bytes uses <code>"CmdVendorRepairScaling"</code> for its alternate <code>[r]repair</code>.</td>
+      </tr>
+      <tr>
+        <td><code>string PreferToHighlight</code></td>
+        <td>A substring of <code>Display</code> to search first for an acceptable hotkey highlight.</td>
+      </tr>
+      <tr>
+        <td><code>char Key</code></td>
+        <td>Hotkey for the action, such as <code>'l'</code> for <code>[l]ook</code> or <code>'c'</code> for <code>re[c]harge</code>.</td>
+      </tr>
+      <tr>
+        <td><code>int Default</code></td>
+        <td>Determines which option is highlighted by default.<br/>The action with the highest <code>Default</code> will highlighted when the action menu opens.</td>
+      </tr>
+      <tr>
+        <td><code>int Priority</code></td>
+        <td>Determines the order that actions appear in the action menu.<br/>A higher value gets placed higher in the list.<br/>Actions with equal <code>Priority</code> values are sorted alphabetically by <code>Display</code></td>
+      </tr>
+      <tr>
+        <td><code>int? DramsCost</code></td>
+        <td>Simple way to pass around a cost in drams for the action.<br/>Not used throughout the mod, but <i>is</i> included in <code>UD_VendorActionEvent</code>.</td>
+      </tr>
+      <tr>
+        <td><code>bool FireOnVendor</code></td>
+        <td>Flags the vendor as a desired handler for this action's <code>UD_VendorActionEvent</code>.</td>
+      </tr>
+      <tr>
+        <td><code>bool FireOnItem</code></td>
+        <td>Flags the item as a desired handler for this action's <code>UD_VendorActionEvent</code>.</td>
+      </tr>
+      <tr>
+        <td><code>bool FireOnPlayer</code></td>
+        <td>Flags the player as a desired handler for this action's <code>UD_VendorActionEvent</code>.</td>
+      </tr>
+      <tr>
+        <td><code>GameObject FireOn</code></td>
+        <td>An arbitrarily passable handler for this action's <code>UD_VendorActionEvent</code>.<br/>This object need not be otherwise involved, and will get the first opportunity to handle the event.</td>
+      </tr>
+      <tr>
+        <td><code>bool Override</code></td>
+        <td>Flags this action to override any existing action with the same <code>Name</code>.<br/>To ensure yours is the named action, register <code>UD_VendorActionEvent</code> to be handled late.</td>
+      </tr>
+      <tr>
+        <td><code>bool ProcessAfterAwait</code></td>
+        <td>Flags the action as wanting to happen after <code>await</code> has finished.<br/>Set this <code>true</code> if your action requires the use of <code>async</code>.</td>
+      </tr>
+      <tr>
+        <td><code>bool ProcessSecondAfterAwait</code></td>
+        <td>Flags the action as wanting its second firing to happen after <code>await</code> has finished.<br/>Set this <code>true</code> if your action's second firing requires the use of <code>async</code>.</td>
+      </tr>
+      <tr>
+        <td><code>bool ClearAndSetUpTradeUI</code></td>
+        <td>Flags that the trade UI should be refreshed after the action is processed.<br/>Actions that affect the contents of the trade window should set this to <code>true</code></td>
+      </tr>
+      <tr>
+        <td><code>bool Staggered</code></td>
+        <td>Flags the action as requiring two firings of <code>UD_VendorActionEvent</code>.<br/><code>UD_VendorActionEvent</code> has a flag available to check which firing is currently occurring.<br/>Tinkering Bytes uses this flag for <code>UD_VendorDisassembly</code>.</td>
+      </tr>
+      <tr>
+        <td><code>bool CloseTradeBeforeProcessingSecond</code></td>
+        <td>Flags the action as wanting the trade window closed before a second firing of <code>UD_VendorActionEvent</code>.<br/>Tinkering Bytes uses this flag for <code>UD_VendorDisassembly</code>.</td>
+      </tr>
+      <tr>
+        <td><code>bool CloseTradeAfterProcessing</code></td>
+        <td>Flags the action as wanting the trade window closed once the action has finished being processed.</td>
+      </tr>
+    </table>
+    In much the same way as inventory actions are collected by various <code>IPart</code>s in the base game by way of a similar method available for <code>GetInventoryActionsEvent</code>, this method is the best way to ensure that any vendor actions your part wants to make available are configured correctly when they're being added to the actions table.<br/>
+    <br/>
+    It's entirely possible to add them manually, but you have to be careful that you're not overwriting the entire list, and that you're setting <i>all</i> of your <code>UD_VendorAction</code>'s fields since it lacks a constructor and default values.<br/>
+    <br/>
+    If you're unsure, stick with this method. Both this mod's [[UD_VendorActionHandler]] and the handful of vendor action handlers utilised in Tinkering Bytes make broad use of this method's parameters and serve as good examples.
+  </td></tr></table>
+</details>
